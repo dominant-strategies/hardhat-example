@@ -1,29 +1,13 @@
+// Deploys Box behind a UUPS proxy. It needs no upgrades plugin.
 const quais = require('quais')
-const BoxJson = require('../artifacts/contracts/Box.sol/Box.json')
-const { upgrades } = require("hardhat");
-require('dotenv').config()
+const { deploy, getWallet, run } = require('./quai')
 
-async function deployProxy() {
-  // Config provider, wallet, and contract factory
-  const provider = new quais.JsonRpcProvider("https://orchard.rpc.quai.network", undefined, { usePathing: true })
-  const wallet = new quais.Wallet(hre.network.config.accounts[0], provider)
-  const ipfsHash = await deployMetadata.pushMetadataToIPFS("Box")
-  const Box = new quais.ContractFactory(BoxJson.abi, BoxJson.bytecode, wallet, ipfsHash)
+run(async () => {
+  const implementation = await deploy('Box')
+  const wallet = getWallet()
+  const data = implementation.interface.encodeFunctionData('initialize', [wallet.address, 100])
+  const proxy = await deploy('BoxProxy', [await implementation.getAddress(), data])
 
-  // Broadcast deploy transaction
-  const proxy = await upgrades.deployProxy(Box, [100])
-
-  console.log('Transaction broadcasted: ', proxy.deploymentTransaction().hash)
-
-  // Wait for contract to be deployed
-  await proxy.waitForDeployment()
-  console.log(await proxy.retrieve())
-  console.log('Contract deployed to: ', await proxy.getAddress())
-}
-
-deployProxy()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
+  const box = new quais.Contract(await proxy.getAddress(), implementation.interface, wallet)
+  console.log(`Box value through the proxy: ${await box.retrieve()}`)
+})

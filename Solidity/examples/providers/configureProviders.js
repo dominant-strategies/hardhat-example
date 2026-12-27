@@ -1,46 +1,15 @@
 const quais = require('quais')
+const { run } = require('../../scripts/quai')
 
-async function configureProviders() {
-  /**
-   * Configure provider using sandbox RPC endpoint with http
-   * Sandbox RPC is configured using a port mapping for each shard
-   * i.e. cyprus1 is port 9200, cyprus2 is port 9201
-   *
-   * See: https://docs.qu.ai/build/networks#networking-information
-   */
-  const jsonProviderUsingPorts = new quais.JsonRpcProvider('http://rpc.sandbox.quai.network')
+run(async () => {
+  // Hosted nodes: do not add /cyprus1 to the URL. usePathing adds it for you.
+  const http = new quais.JsonRpcProvider('https://orchard.rpc.quai.network', undefined, { usePathing: true })
+  const ws = new quais.WebSocketProvider('wss://orchard.rpc.quai.network', undefined, { usePathing: true })
 
-  /**
-   * Configure provider using pathing RPC endpoint with https
-   * Pathing RPC is configured using a subpath mapping for each shard
-   * i.e. cyprus1 is port /cyprus1, cyprus2 is port /cyprus2
-   *
-   * See: https://docs.qu.ai/build/networks#explorer-urls-and-rpc-endpoints
-   */
-  const jsonProviderUsingPathing = new quais.JsonRpcProvider('https://rpc.dev.quai.network', null, { usePathing: true })
+  // Local node: each zone has its own port, and Cyprus-1 uses 9200.
+  // const local = new quais.JsonRpcProvider('http://localhost', undefined, { usePathing: false })
 
-  /**
-   * Configure provider using pathing RPC endpoint with wss
-   * Pathing RPC is configured using a subpath mapping for each shard
-   * i.e. cyprus1 is port /cyprus1, cyprus2 is port /cyprus2
-   *
-   * See: https://docs.qu.ai/build/networks#explorer-urls-and-rpc-endpoints
-   */
-  const wsProviderUsingPathing = new quais.WebSocketProvider('wss://rpc.dev.quai.network', null, { usePathing: true })
-
-  // get some sample data from each provider
-  const blockNumber = await jsonProviderUsingPorts.getBlockNumber(quais.Shard.Cyprus1)
-  const block = await jsonProviderUsingPathing.getBlock(quais.Shard.Cyprus1, blockNumber, false)
-  const feeData = await wsProviderUsingPathing.getFeeData(quais.Shard.Cyprus1)
-
-  console.log('Block Number: ', blockNumber)
-  console.log('Block: ', block)
-  console.log('Fee Data: ', feeData)
-}
-
-configureProviders()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
+  console.log('Block number over HTTP:', await http.getBlockNumber(quais.Shard.Cyprus1))
+  console.log('Block number over WebSocket:', await ws.getBlockNumber(quais.Shard.Cyprus1))
+  console.log('Gas price:', (await http.getFeeData(quais.Zone.Cyprus1)).gasPrice)
+})

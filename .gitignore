@@ -8,3 +8,5 @@ artifacts
 #Env files
 .env
 
+# Contract metadata saved by the deploy scripts
+metadata

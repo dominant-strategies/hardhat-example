@@ -1,22 +1,10 @@
 const quais = require('quais')
+const { getProvider, run } = require('../../scripts/quai')
 
-async function getChainData() {
-  // Config provider
-  const provider = new quais.JsonRpcProvider(hre.network.config.url, null, { usePathing: true })
-
-  // Get block (with includeTransactions set to false)
-  const block = await provider.getBlock(quais.Shard.Cyprus1, 'latest', false)
-
-  // Get current protocol expansion number
-  const protocolExpansionNumber = await provider.getProtocolExpansionNumber()
-
-  console.log('Latest block: ', block)
-  console.log('Current Protocol Expansion Number: ', protocolExpansionNumber)
-}
-
-getChainData()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
+run(async () => {
+  const provider = getProvider()
+  // Unlike ethers, quais needs the shard as the first argument.
+  const block = await provider.getBlock(quais.Shard.Cyprus1, 'latest')
+  console.log('Latest block:', block.woHeader.number, block.hash)
+  console.log('Protocol expansion number:', await provider.getProtocolExpansionNumber())
+})

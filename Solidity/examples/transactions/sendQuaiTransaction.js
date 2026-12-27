@@ -1,30 +1,12 @@
-const quais = require('quais')
+// Usage: TO=0x00... npx hardhat run examples/transactions/sendQuaiTransaction.js --network orchard
+const { parseQuai } = require('quais')
+const { isUsable, preflight, run } = require('../../scripts/quai')
 
-async function sendQuaiTransaction() {
-  // Config provider, wallet
-  const provider = new quais.JsonRpcProvider(hre.network.config.url, null, { usePathing: true })
-  const wallet = new quais.Wallet(hre.network.config.accounts[0], provider)
-  const address = await wallet.getAddress()
-
-  // Build transaction
-  const transaction = {
-    from: address,
-    to: '0x005f644097F8f0E9f996Dca4F4F23aBB6C1Cc8b3',
-    value: quais.parseQuai('0.01'),
-  }
-
-  // Broadcast transaction
-  const tx = await wallet.sendTransaction(transaction)
-  console.log('Transaction broadcasted: ', tx.hash)
-
-  // Wait for transaction to be mined
-  const receipt = await tx.wait()
-  console.log('Transaction mined: ', receipt)
-}
-
-sendQuaiTransaction()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
+run(async () => {
+  const { wallet } = await preflight()
+  const to = process.env.TO || wallet.address
+  if (!isUsable(to)) throw new Error(`${to} is not a QUAI address in Cyprus-1.`)
+  const tx = await wallet.sendTransaction({ from: wallet.address, to, value: parseQuai('0.01') })
+  console.log('Transaction:', tx.hash)
+  console.log('Block:', (await tx.wait()).blockNumber)
+})

@@ -1,32 +1,47 @@
-## hardhat-example
+# hardhat-example
 
-`hardhat-example` provides a simple smart contract deployment framework using the Hardhat development kit on Quai Network using either **Solidity or SolidityX**.
+Hardhat projects that compile, test, and deploy smart contracts on Quai Network.
 
-### Solidity vs. SolidityX
+| Project | Use it for |
+| --- | --- |
+| [`Solidity`](./Solidity/README.md) | **Start here.** Standard Solidity with OpenZeppelin contracts. |
+| [`SolidityX`](./SolidityX/README.md) | Experimental. Contracts that use the Quai `etx` and `isaddrinternal` opcodes. |
 
-You can deploy smart contracts to Quai Network using either regular Solidity or the Quai Network specific SolidityX. The primary difference between the two is that SolidityX supports additional [cross-chain features](https://docs.qu.ai/build/smart-contracts/opcode-additions). You can read more about the differences between Solidity and SolidityX [here](https://docs.qu.ai/build/smart-contracts/languages/overview).
+Cyprus-1 is the only active zone, so most applications do not need SolidityX.
 
-### How do I choose which one to use?
+## Quick start
 
-**Solidity:**
+You need Node.js 20.12 or later.
 
-- **Recommended for developers new to Quai Network**
-- Single chain deployments without cross-chain functionality
-- Easier to use, deploy, and test + compatible with existing Solidity tooling
-- Supports any previously existing Solidity compiler version
-- Can utilize pre-existing Solidity contract libraries like [`@openzeppelin/contracts`](https://www.npmjs.com/package/@openzeppelin/contracts).
-- Recommended for most use cases
+```shell
+git clone https://github.com/dominant-strategies/hardhat-example.git
+cd hardhat-example/Solidity
+npm install
+npm test              # Runs locally. Needs no key.
+npm run wallet        # Makes a Cyprus-1 key and saves it in .env.
+npm run check         # Shows your address and Orchard balance.
+npm run deploy:erc20  # Deploys to the Orchard testnet. Needs testnet QUAI.
+```
 
-**SolidityX:**
+## Differences from Ethereum
 
-- **Recommended for more advanced developers looking to experiment with cross-chain functionality**
-- Enables cross-chain contract deployments
-- Requires a different compiler and additional configuration (more difficult to configure)
-- Not compatible with pre-existing Solidity contract libraries.
-- Will be forward compatible with [dynamic scaling events](https://docs.qu.ai/learn/advanced-introduction/poem/infinite-execution-shards/dynamic-sharding)
+- **Addresses belong to a zone.** Only about 1 of 512 random keys gives a QUAI address in Cyprus-1. `npm run wallet` finds one for you.
+- **Use the RPC URL without `/cyprus1`.** The `quais` SDK adds the zone path itself.
+- **Each deployment needs an IPFS metadata hash.** The scripts read it from the compiled bytecode.
+- **Use `quais`, not `ethers`, on Quai networks.** The local tests use `ethers` because they run on the Hardhat network.
 
-### Start Developing
+## Networks
 
-To get started with Solidity contract deployments, navigate to the `Solidity` directory and checkout the [Solidity directory README.md](./Solidity/README.md).
+| Name | Chain ID | Notes |
+| --- | --- | --- |
+| `orchard` | 15000 | Testnet |
+| `mainnet` | 9 | Uses real QUAI |
+| `local` | 1337 | Your own node on `localhost` |
+| `cyprus1` | From `.env` | Custom `RPC_URL` and `CHAIN_ID` |
 
-To get started with SolidityX contract deployments, navigate to the `SolidityX` directory and checkout the [SolidityX directory README.md](./SolidityX/README.md).
+## Compiler settings
+
+Mainnet and Orchard support `PUSH0`, `MCOPY`, `TLOAD`, and `TSTORE`. They do not support the blob opcodes.
+A local node rejects these new opcodes before block 3,490,000. For that reason, the projects use an older EVM target.
+
+If you deploy only to Orchard and mainnet, you can set `evmVersion` to `cancun`.

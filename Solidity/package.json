@@ -1,13 +1,26 @@
 {
-	"dependencies": {
-		"@openzeppelin/contracts": "^5.0.0",
-		"dotenv": "^16.4.5",
-		"hardhat": "^2.19.5",
-		"@quai/quais-upgrades": "^3.8.14",
-		"quais": "^1.0.0-alpha.36",
-		"@quai/hardhat-deploy-metadata": "^1.0.8"
-	},
-	"devDependencies": {
-		"@nomicfoundation/hardhat-toolbox": "^5.0.0"
-	}
+  "name": "quai-solidity-example",
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "compile": "hardhat compile",
+    "wallet": "hardhat run --no-compile scripts/createWallet.js",
+    "check": "hardhat run --no-compile scripts/check.js --network orchard",
+    "test": "hardhat test",
+    "deploy:erc20": "hardhat run scripts/deployERC20.js --network orchard",
+    "deploy:erc721": "hardhat run scripts/deployERC721.js --network orchard",
+    "deploy:proxy": "hardhat run scripts/deployProxy.js --network orchard"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "quais": "1.0.0-alpha.58"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "3.1.3",
+    "chai": "4.5.0",
+    "ethers": "^6.14.0",
+    "hardhat": "2.30.0"
+  }
 }
