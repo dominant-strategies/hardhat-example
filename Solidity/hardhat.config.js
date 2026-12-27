@@ -1,84 +1,18 @@
-/**
- * @type import('hardhat/config').HardhatUserConfig
- */
+require('@nomicfoundation/hardhat-ethers')
+const { networks } = require('../shared/config')
 
-require('@nomicfoundation/hardhat-toolbox')
-require('@quai/quais-upgrades');
-require("@quai/hardhat-deploy-metadata");
-
-const dotenv = require('dotenv')
-dotenv.config({ path: '../.env' })
-
+/** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  defaultNetwork: 'cyprus1',
-  networks: {
-    cyprus1: {
-      url: process.env.RPC_URL,
-      accounts: [process.env.CYPRUS1_PK],
-      chainId: Number(process.env.CHAIN_ID),
-    },
-    cyprus1_fullpath: {
-      url: "https://orchard.rpc.quai.network/cyprus1",
-      accounts: [process.env.CYPRUS1_PK],
-      chainId: Number(process.env.CHAIN_ID),
-    },
-  },
-
+  networks,
   solidity: {
-    compilers: [
-      {
-      version: '0.8.17',
-      settings: {
-        optimizer: {
-          enabled: true,
-          runs: 1000,
-        },
-        metadata: {
-          bytecodeHash: 'ipfs',
-          useLiteralContent: true, // Include the source code in the metadata
-        },
-        evmVersion: 'london',
-      },
+    version: '0.8.26',
+    settings: {
+      optimizer: { enabled: true, runs: 1000 },
+      // Mainnet and Orchard also run "cancun" code. A local node rejects its new
+      // opcodes before block 3,490,000, so "paris" is the setting that works everywhere.
+      evmVersion: 'paris',
+      // Quai deployments must include an IPFS metadata hash.
+      metadata: { bytecodeHash: 'ipfs', useLiteralContent: true },
     },
-    {
-      version: '0.8.20',
-      settings: {
-        optimizer: {
-          enabled: true,
-          runs: 1000,
-        },
-        metadata: {
-          bytecodeHash: 'ipfs',
-          useLiteralContent: true, // Include the source code in the metadata
-        },
-        evmVersion: 'london',
-      },
-    },
-  ]
-  },
-
-  // etherscan: {
-  //   apiKey: {
-  //     cyprus1: 'abc',
-  //   },
-  //   customChains: [
-  //     {
-  //       network: 'cyprus1',
-  //       chainId: Number(process.env.CHAINID),
-  //       urls: {
-  //         apiURL: 'https://quaiscan.io/api/v2',
-  //         browserURL: 'https://quaiscan.io/',
-  //       },
-  //     },
-  //   ],
-  // },
-
-  paths: {
-    sources: './contracts',
-    cache: './cache',
-    artifacts: './artifacts',
-  },
-  mocha: {
-    timeout: 20000,
   },
 }

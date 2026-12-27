@@ -1,11 +1,21 @@
 {
+  "name": "quai-solidityx-example",
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "compile": "hardhat compile",
+    "wallet": "hardhat run --no-compile scripts/createWallet.js",
+    "check": "hardhat run --no-compile scripts/check.js --network orchard",
+    "deploy:qrc20": "hardhat run scripts/deployQRC20.js --network orchard",
+    "deploy:qrc721": "hardhat run scripts/deployQRC721.js --network orchard"
+  },
   "dependencies": {
-    "dotenv": "^16.4.5",
-    "hardhat": "^2.19.5",
-    "quai-hardhat-plugin": "^1.0.3",
-    "quais": "^1.0.0-alpha.22"
+    "quais": "1.0.0-alpha.58"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-toolbox": "^5.0.0"
+    "hardhat": "2.30.0",
+    "quai-hardhat-plugin": "^2.0.0"
   }
 }

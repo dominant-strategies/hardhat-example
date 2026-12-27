@@ -209,8 +209,8 @@ contract QRC721 is IERC721Errors {
     function tokenURI(uint256 tokenId) public view  returns (string memory) {
         _requireMinted(tokenId);
 
-        string memory baseURI = _baseURI();
-        return bytes(baseURI).length > 0 ? string.concat(baseURI, toString(tokenId)) : "";
+        string memory uri = _baseURI();
+        return bytes(uri).length > 0 ? string.concat(uri, toString(tokenId)) : "";
     }
 
     /**
@@ -218,8 +218,8 @@ contract QRC721 is IERC721Errors {
      * token will be the concatenation of the `baseURI` and the `tokenId`. Empty
      * by default, can be overridden in child contracts.
      */
-    function _baseURI() internal pure returns (string memory) {
-        return _baseURI;
+    function _baseURI() internal view returns (string memory) {
+        return baseURI;
     }
 
     /**

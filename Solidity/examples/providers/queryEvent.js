@@ -1,26 +1,12 @@
+// Usage: CONTRACT_ADDRESS=0x00... npx hardhat run examples/providers/queryEvent.js --network orchard
 const quais = require('quais')
+const { getProvider, run } = require('../../scripts/quai')
 
-async function queryEvent() {
-  // Config provider
-  const provider = new quais.JsonRpcProvider(hre.network.config.url, null, { usePathing: true })
-
-  // Define simplified abi
-  const abi = ['event Transfer(address indexed from, address indexed to, uint amount)']
-
-  // Create contract to query events from
-  const contract = new quais.Contract('0x002F4783248e2D6FF1aa6482A8C0D7a76de3C329', abi, provider)
-
-  // Define filter on Transfer events
-  const filter = contract.filters.Transfer
-
-  // Query historical events in the last 100 blocks
-  const events = await contract.queryFilter(filter, -100)
-  console.log(`\nEvents: ${JSON.stringify(events)}\n`)
-}
-
-queryEvent()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
+run(async () => {
+  if (!process.env.CONTRACT_ADDRESS) throw new Error('Set CONTRACT_ADDRESS to an ERC20 contract.')
+  const abi = ['event Transfer(address indexed from, address indexed to, uint256 amount)']
+  const contract = new quais.Contract(process.env.CONTRACT_ADDRESS, abi, getProvider())
+  const events = await contract.queryFilter(contract.filters.Transfer, -1000)
+  console.log(`Transfers in the last 1,000 blocks: ${events.length}`)
+  for (const { args, transactionHash } of events) console.log(transactionHash, args.from, args.to, args.amount)
+})
